@@ -16,7 +16,20 @@
     
     <title>AnnChan's Room 🎀</title>
     <meta name="description" content="Konnichiwa! Welcome to AnnChan's Room! Singer, Streamer and lover of all things cute. Discover latest anisong covers, logs, and join our community! ✨" />
-    <meta name="theme-color" content="#ffb6d9" />
+    <meta name="theme-color" content="#fffdf5" id="meta-theme-color" />
+    <link rel="canonical" href="https://annchan-anisong-jp.pages.dev/" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <script>
+      (() => {
+        // Set the theme before the first paint so dark mode never flashes light
+        let dark = false;
+        try {
+          dark = localStorage.theme === "dark" || (!("theme" in localStorage) && matchMedia("(prefers-color-scheme: dark)").matches);
+        } catch (e) {}
+        document.documentElement.classList.toggle("dark", dark);
+        document.getElementById("meta-theme-color").content = dark ? "#0f172a" : "#fffdf5";
+      })();
+    </script>
 
     <!-- Open Graph / Facebook / Discord / LinkedIn / WhatsApp / iMessage -->
     <meta property="og:type" content="website" />

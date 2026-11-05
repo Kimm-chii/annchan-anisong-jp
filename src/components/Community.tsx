@@ -1,21 +1,17 @@
-import { useState, useEffect, ReactNode, FormEvent, ChangeEvent } from "react";
+import { useState, useEffect, useRef, ReactNode, FormEvent, ChangeEvent } from "react";
 import { motion } from "motion/react";
 import { siteData } from "../data";
 import { useTurnstile } from "../lib/turnstile";
-import { 
-  BookOpen, 
-  Calendar, 
-  ChevronRight, 
-  Send, 
-  Heart, 
-  CheckCircle2, 
-  MessageCircleHeart, 
-  Instagram, 
-  Twitter, 
-  Youtube, 
-  Facebook, 
-  Twitch, 
-  Sparkles,
+import {
+  Calendar,
+  ChevronRight,
+  Send,
+  CheckCircle2,
+  Instagram,
+  Twitter,
+  Youtube,
+  Facebook,
+  Twitch,
   ExternalLink
 } from "lucide-react";
 
@@ -55,7 +51,29 @@ export default function Community() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [cooldown, setCooldown] = useState(0);
   const [sendError, setSendError] = useState("");
-  const turnstile = useTurnstile(cooldown === 0);
+  // The spam check is heavy, so it only loads once the form is close to the screen
+  const messageRef = useRef<HTMLDivElement>(null);
+  const [formNear, setFormNear] = useState(false);
+  const turnstile = useTurnstile(cooldown === 0 && formNear);
+
+  useEffect(() => {
+    const el = messageRef.current;
+    if (!el || !("IntersectionObserver" in window)) {
+      setFormNear(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setFormNear(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "800px 0px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const lastSent = localStorage.getItem("annchan_msg_sent");
@@ -160,7 +178,7 @@ export default function Community() {
     };
 
   return (
-    <section id="diary-community" className="py-12 sm:py-20 relative scroll-mt-20 sm:scroll-mt-24">
+    <section id="diary-community" className="py-12 sm:py-20 relative">
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 md:px-12 relative z-10">
         
         {/* Main 2-Column Grid */}
@@ -177,16 +195,7 @@ export default function Community() {
               {/* Cute Top Accent Ribbon */}
               <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-pink-200 via-rose-200 to-pink-300 dark:from-pink-900/60 dark:via-purple-900/60 dark:to-pink-900/60 opacity-90"></div>
 
-              {/* Header Badge */}
-              <div className="flex items-center justify-between mb-5">
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pink-50 dark:bg-purple-950/60 border border-pink-200/60 dark:border-purple-800/60 text-pink-500 dark:text-purple-300 font-medium text-[10px] sm:text-[11px] uppercase tracking-widest shadow-sm">
-                  <BookOpen className="w-3.5 h-3.5 text-pink-500 dark:text-purple-300" />
-                  <span>日々のこと</span>
-                </div>
-                <span className="text-[10px] font-medium tracking-widest uppercase text-pink-400 dark:text-purple-400/80 bg-pink-100/50 dark:bg-slate-900/50 px-2.5 py-0.5 rounded-full border border-pink-200/40 dark:border-slate-700">
-                  {siteData.blog.posts.length} Entries
-                </span>
-              </div>
+              <p lang="ja" className="text-xs font-medium tracking-widest text-berry dark:text-purple-300 mb-2">日々のこと</p>
 
               {/* Title */}
               <h2 className="text-xl sm:text-2xl font-medium text-gray-800 dark:text-white tracking-tight mb-2">
@@ -210,7 +219,9 @@ export default function Community() {
                     {/* Tiny Compact Thumbnail */}
                     <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden shrink-0 relative border border-white dark:border-slate-700 shadow-sm">
                       <img 
-                        src={post.imageUrl} 
+                        src={post.imageUrl}
+                        loading="lazy"
+                        decoding="async"
                         alt={post.title} 
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                       />
@@ -218,18 +229,20 @@ export default function Community() {
 
                     {/* Content */}
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-1.5 text-[9px] font-medium tracking-widest text-pink-500 dark:text-purple-300 uppercase mb-1">
-                        <Calendar className="w-3 h-3 text-pink-400" />
-                        <span>{post.date}</span>
-                      </div>
+                      {post.date && (
+                        <div className="flex items-center gap-1.5 text-xs font-medium tracking-widest text-berry dark:text-purple-300 uppercase mb-1">
+                          <Calendar className="w-3 h-3" />
+                          <span>{post.date}</span>
+                        </div>
+                      )}
                       
-                      <h3 className="text-xs sm:text-sm font-medium text-gray-800 dark:text-slate-100 group-hover:text-pink-500 dark:group-hover:text-purple-300 transition-colors line-clamp-1 leading-snug mb-1">
+                      <h3 className="text-xs sm:text-sm font-medium text-gray-800 dark:text-slate-100 group-hover:text-berry dark:group-hover:text-purple-300 transition-colors line-clamp-1 leading-snug mb-1">
                         <a href={post.link} target="_blank" rel="noopener noreferrer">
                           {post.title}
                         </a>
                       </h3>
 
-                      <p className="text-[11px] text-gray-500 dark:text-slate-400 line-clamp-2 font-light leading-relaxed mb-2">
+                      <p className="text-xs text-gray-500 dark:text-slate-400 line-clamp-2 font-light leading-relaxed mb-2">
                         {post.excerpt}
                       </p>
 
@@ -237,7 +250,7 @@ export default function Community() {
                         href={post.link} 
                         target="_blank" 
                         rel="noopener noreferrer" 
-                        className="inline-flex items-center gap-1 text-[10px] font-medium tracking-widest uppercase text-pink-500 dark:text-purple-300 hover:text-pink-600 dark:hover:text-purple-200 transition-colors"
+                        className="inline-flex items-center gap-1 min-h-10 text-xs font-medium tracking-widest uppercase text-berry dark:text-purple-300 hover:text-berry dark:hover:text-purple-200 transition-colors"
                       >
                         <span>Read Post</span>
                         <ChevronRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
@@ -248,7 +261,7 @@ export default function Community() {
               </div>
 
               {/* Fuwa Fuwa Footer Note */}
-              <div className="mt-5 pt-4 border-t border-dashed border-pink-100 dark:border-slate-700/60 flex items-center justify-center text-[10px] text-pink-400 dark:text-purple-400 font-serif tracking-widest">
+              <div className="mt-5 pt-4 border-t border-dashed border-pink-100 dark:border-slate-700/60 flex items-center justify-center text-xs text-pink-400 dark:text-purple-400 font-serif tracking-widest">
                 ✦ ✦ ✦
               </div>
             </motion.div>
@@ -258,14 +271,14 @@ export default function Community() {
           <div className="lg:col-span-7 space-y-8 sm:space-y-10">
             
             {/* 1. Send Message Form Section */}
-            <div id="message" className="relative">
+            <div id="message" ref={messageRef} className="relative">
               {/* Animated Blob behind form card */}
               <motion.div 
                 animate={{ 
                   borderRadius: ["60% 40% 30% 70% / 60% 30% 70% 40%", "30% 60% 70% 40% / 50% 60% 30% 60%", "60% 40% 30% 70% / 60% 30% 70% 40%"] 
                 }}
                 transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }}
-                className="absolute -inset-0 sm:-inset-6 bg-gradient-to-br from-pink-100/60 to-rose-50/60 dark:from-purple-900/20 dark:to-slate-800/40 backdrop-blur-xl -z-10"
+                className="absolute -inset-0 sm:-inset-6 bg-gradient-to-br from-pink-100/60 to-rose-50/60 dark:from-purple-900/20 dark:to-slate-800/40 -z-10"
               ></motion.div>
 
               <motion.div
@@ -274,11 +287,6 @@ export default function Community() {
                 viewport={{ once: true }}
                 className="bg-white/80 dark:bg-slate-800/80 backdrop-blur-xl rounded-[2.2rem] sm:rounded-[2.5rem] p-6 sm:p-8 md:p-10 shadow-xl shadow-pink-100/40 dark:shadow-black/30 border border-pink-100/90 dark:border-slate-700/80 relative overflow-hidden"
               >
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pink-50 dark:bg-purple-950/60 border border-pink-200/60 dark:border-purple-800/60 text-pink-500 dark:text-purple-300 font-medium text-[10px] sm:text-[11px] uppercase tracking-widest mb-3 shadow-sm">
-                  <Heart className="w-3.5 h-3.5 text-pink-500 dark:text-purple-300" />
-                  <span>Message Box</span>
-                </div>
-
                 <h2 className="text-2xl sm:text-3xl font-medium text-gray-800 dark:text-white tracking-tight mb-2">
                   Send a Letter ✦
                 </h2>
@@ -289,7 +297,7 @@ export default function Community() {
                 {cooldown > 0 ? (
                   <div className="flex flex-col items-center justify-center py-8 text-center animate-in fade-in duration-500 bg-pink-50/50 dark:bg-slate-900/50 rounded-2xl border border-pink-100 dark:border-slate-800">
                     <div className="w-14 h-14 bg-pink-100 dark:bg-purple-900/50 rounded-full flex items-center justify-center mb-3 shadow-sm">
-                      <CheckCircle2 className="w-7 h-7 text-pink-500 dark:text-purple-300" />
+                      <CheckCircle2 className="w-7 h-7 text-berry dark:text-purple-300" />
                     </div>
                     <h3 className="text-lg font-medium text-gray-800 dark:text-white mb-1">
                       Message Sent!
@@ -297,7 +305,7 @@ export default function Community() {
                     <p className="text-gray-500 dark:text-slate-400 text-xs sm:text-sm max-w-sm font-light tracking-wide">
                       Thank you so much for your sweet message! ♡
                     </p>
-                    <div className="mt-6 inline-flex items-center gap-2 text-[10px] font-medium uppercase tracking-widest text-pink-500 dark:text-purple-400 bg-white dark:bg-purple-950/50 px-4 py-2 rounded-full border border-pink-100 dark:border-slate-700 shadow-sm">
+                    <div className="mt-6 inline-flex items-center gap-2 text-xs font-medium uppercase tracking-widest text-berry dark:text-purple-400 bg-white dark:bg-purple-950/50 px-4 py-2 rounded-full border border-pink-100 dark:border-slate-700 shadow-sm">
                       Next letter allowed in {cooldown}s
                     </div>
                   </div>
@@ -315,7 +323,7 @@ export default function Community() {
                     </div>
 
                     <div>
-                      <label htmlFor="name" className="block text-[10px] font-medium text-gray-500 dark:text-slate-400 uppercase tracking-widest mb-1.5 pl-1">
+                      <label htmlFor="name" className="block text-xs font-medium text-gray-500 dark:text-slate-400 uppercase tracking-widest mb-1.5 pl-1">
                         Your Name / Handle
                       </label>
                       <input
@@ -326,13 +334,13 @@ export default function Community() {
                         maxLength={50}
                         value={formData.name}
                         onChange={handleChange}
-                        placeholder="e.g. Ann, or your @ handle"
-                        className="w-full bg-white/90 dark:bg-slate-900/90 border border-pink-100 dark:border-slate-700 rounded-xl sm:rounded-2xl px-4 py-3 text-base sm:text-sm text-gray-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-pink-300 dark:focus:ring-purple-500 focus:border-transparent transition-all placeholder:text-gray-400 dark:placeholder:text-slate-500 shadow-sm"
+                        placeholder="Your name or @handle"
+                        className="w-full bg-white/90 dark:bg-slate-900/90 border border-pink-100 dark:border-slate-700 rounded-xl sm:rounded-2xl px-4 py-3 text-base sm:text-sm text-gray-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-pink-300 dark:focus:ring-purple-500 focus:border-transparent transition-all placeholder:text-gray-500 dark:placeholder:text-slate-500 shadow-sm"
                       />
                     </div>
 
                     <div>
-                      <label htmlFor="message" className="block text-[10px] font-medium text-gray-500 dark:text-slate-400 uppercase tracking-widest mb-1.5 pl-1">
+                      <label htmlFor="message" className="block text-xs font-medium text-gray-500 dark:text-slate-400 uppercase tracking-widest mb-1.5 pl-1">
                         Message
                       </label>
                       <textarea
@@ -344,7 +352,7 @@ export default function Community() {
                         value={formData.message}
                         onChange={handleChange}
                         placeholder="Say hi to AnnChan, ask a question, or leave some love! ✨"
-                        className="w-full bg-white/90 dark:bg-slate-900/90 border border-pink-100 dark:border-slate-700 rounded-xl sm:rounded-2xl px-4 py-3 text-base sm:text-sm text-gray-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-pink-300 dark:focus:ring-purple-500 focus:border-transparent transition-all placeholder:text-gray-400 dark:placeholder:text-slate-500 resize-none shadow-sm"
+                        className="w-full bg-white/90 dark:bg-slate-900/90 border border-pink-100 dark:border-slate-700 rounded-xl sm:rounded-2xl px-4 py-3 text-base sm:text-sm text-gray-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-pink-300 dark:focus:ring-purple-500 focus:border-transparent transition-all placeholder:text-gray-500 dark:placeholder:text-slate-500 resize-none shadow-sm"
                       ></textarea>
                     </div>
 
@@ -359,10 +367,12 @@ export default function Community() {
                     <button
                       type="submit"
                       disabled={isSubmitting || cooldown > 0 || !turnstile.token}
-                      className="w-full bg-pink-400 hover:bg-pink-500 dark:bg-purple-600 dark:hover:bg-purple-500 text-white font-medium text-[11px] sm:text-xs tracking-widest uppercase rounded-xl sm:rounded-2xl px-6 py-3.5 flex items-center justify-center gap-2 transition-all shadow-md shadow-pink-200/50 dark:shadow-none hover:shadow-lg active:scale-[0.98] disabled:opacity-70 disabled:cursor-not-allowed"
+                      className="w-full bg-pink-400 hover:bg-pink-500 dark:bg-purple-600 dark:hover:bg-purple-500 text-[#5a1830] dark:text-white font-semibold text-xs tracking-widest uppercase rounded-xl sm:rounded-2xl px-6 py-3.5 flex items-center justify-center gap-2 transition-all shadow-md shadow-pink-200/50 dark:shadow-none hover:shadow-lg active:scale-[0.98] disabled:opacity-70 disabled:cursor-not-allowed"
                     >
                       {isSubmitting ? (
                         <span className="animate-pulse">Sending...</span>
+                      ) : !turnstile.token ? (
+                        <span>Getting ready...</span>
                       ) : (
                         <>
                           <span>Send Letter</span>
@@ -391,10 +401,6 @@ export default function Community() {
                 </div>
 
                 <div className="relative z-10 text-center sm:text-left">
-                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-100/80 dark:bg-indigo-950/80 text-[#5865F2] dark:text-indigo-300 font-medium text-[10px] uppercase tracking-widest mb-3 shadow-sm">
-                    <DiscordIcon />
-                    <span>Official Server</span>
-                  </div>
                   <h3 className="text-xl sm:text-2xl font-medium text-gray-800 dark:text-white mb-1.5">
                     {siteData.community.title}
                   </h3>
@@ -405,7 +411,7 @@ export default function Community() {
                     href={siteData.community.discordLink}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 bg-[#5865F2] hover:bg-[#4752C4] text-white text-[10px] sm:text-[11px] font-medium tracking-widest uppercase px-6 py-3 rounded-full transition-all shadow-md shadow-[#5865F2]/30 hover:scale-[1.02] active:scale-95"
+                    className="inline-flex items-center gap-2 bg-[#5865F2] hover:bg-[#4752C4] text-white text-xs font-medium tracking-widest uppercase min-h-11 px-6 py-3 rounded-full transition-all shadow-md shadow-[#5865F2]/30 hover:scale-[1.02] active:scale-95"
                   >
                     <span>Join the Discord</span>
                   </a>
@@ -421,11 +427,6 @@ export default function Community() {
                 viewport={{ once: true }}
                 className="bg-white/80 dark:bg-slate-800/80 backdrop-blur-xl rounded-[2.2rem] sm:rounded-[2.5rem] p-6 sm:p-8 md:p-10 shadow-xl shadow-pink-100/40 dark:shadow-black/30 border border-pink-100/90 dark:border-slate-700/80 text-center relative overflow-hidden"
               >
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pink-50 dark:bg-purple-950/60 border border-pink-200/60 dark:border-purple-800/60 text-pink-500 dark:text-purple-300 font-medium text-[10px] sm:text-[11px] uppercase tracking-widest mb-3 shadow-sm">
-                  <Sparkles className="w-3.5 h-3.5 text-pink-500 dark:text-purple-300" />
-                  <span>Stay Connected</span>
-                </div>
-
                 <h2 className="text-2xl sm:text-3xl font-medium text-gray-800 dark:text-white tracking-tight mb-2">
                   Find Ann Elsewhere
                 </h2>
@@ -435,7 +436,7 @@ export default function Community() {
                 </p>
 
                 {/* Social Links Grid with Smooth Hover Animation */}
-                <div className="flex flex-wrap justify-center items-center gap-3.5 sm:gap-5">
+                <div className="flex flex-wrap justify-center items-start gap-x-2 gap-y-5 sm:gap-x-5">
                   <AnimatedSocialLink 
                     href={siteData.socials.youtube} 
                     icon={<Youtube className="w-5 h-5 sm:w-6 sm:h-6" />} 
@@ -451,7 +452,7 @@ export default function Community() {
                   <AnimatedSocialLink 
                     href={siteData.socials.twitter} 
                     icon={<Twitter className="w-5 h-5 sm:w-6 sm:h-6" />} 
-                    label="Twitter / X"
+                    label="X"
                     hoverColor="hover:bg-black dark:hover:bg-white dark:hover:text-black hover:text-white hover:border-black"
                   />
                   <AnimatedSocialLink 
@@ -515,17 +516,12 @@ function AnimatedSocialLink({
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label={label}
-      className={`group relative flex flex-col items-center justify-center w-12 h-12 sm:w-14 sm:h-14 bg-white/90 dark:bg-slate-900/90 text-gray-700 dark:text-purple-300 rounded-2xl border border-pink-100 dark:border-slate-700/80 shadow-md transition-all duration-300 ease-out hover:scale-110 hover:-translate-y-1.5 hover:rotate-3 hover:shadow-xl hover:shadow-pink-200/50 dark:hover:shadow-purple-900/40 ${hoverColor}`}
+      className="group flex w-[62px] sm:w-16 flex-col items-center gap-2 text-center"
     >
-      <div className="transition-transform duration-300 group-hover:scale-110">
+      <span className={`flex items-center justify-center w-12 h-12 sm:w-14 sm:h-14 bg-white/90 dark:bg-slate-900/90 text-gray-700 dark:text-purple-300 rounded-2xl border border-pink-100 dark:border-slate-700/80 shadow-md transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-xl hover:shadow-pink-200/50 dark:hover:shadow-purple-900/40 ${hoverColor}`}>
         {icon}
-      </div>
-
-      {/* Hover Tooltip Label */}
-      <span className="absolute -top-9 opacity-0 group-hover:opacity-100 group-hover:-translate-y-1 transition-all duration-300 text-[10px] font-medium tracking-wide bg-gray-900/90 dark:bg-white/90 text-white dark:text-gray-900 px-2.5 py-0.5 rounded-full whitespace-nowrap pointer-events-none shadow-md">
-        {label}
       </span>
+      <span className="text-xs font-medium text-gray-600 dark:text-slate-300">{label}</span>
     </a>
   );
 }

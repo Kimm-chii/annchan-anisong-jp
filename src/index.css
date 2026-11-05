@@ -10,14 +10,19 @@
   --color-pink-400: #f99db5;
   --color-pink-500: #f67a9a;
   --color-pink-600: #e8557b;
+  --color-berry: #b92f58;
 }
 
 html, body {
   width: 100%;
+  overflow-x: hidden;
+  overflow-x: clip;
+  overscroll-behavior: none;
 }
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 56px;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -70,7 +75,18 @@ html {
   }
 }
 
-/* In-app browsers: no rubber-band bounce at the page edges */
-html {
-  overscroll-behavior: none;
+@media (min-width: 640px) {
+  html {
+    scroll-padding-top: 78px;
+  }
+}
+
+/* Phones: the portrait scales with screen height so the hero fits the first screen */
+@media (max-width: 639px) {
+  .hero-portrait {
+    --portrait-h: clamp(160px, calc(var(--sh, 1vh) * 100 - 430px), 347px);
+    height: var(--portrait-h);
+    width: calc(var(--portrait-h) * 0.75);
+    aspect-ratio: auto;
+  }
 }

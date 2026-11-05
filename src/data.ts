@@ -11,7 +11,6 @@ export const siteData = {
     greeting: "Konnichiwa! 🌸",
     title: "✦　AnnChan　✦",
     subtitle: "Anisong singer and full-time lover of all things\u00A0cute\u00A0♡\nCome listen to my newest cover below ♡",
-    ctaText: "Listen Now",
     ctaLink: "#music",
     // Replace this with your own image URL
     imageUrl: "/image/annchan-hero.jpg" 
@@ -30,30 +29,7 @@ export const siteData = {
   },
   music: {
     title: "Latest Releases",
-    subtitle: "latest covers & little melodies ♡",
-    albums: [
-      {
-        id: 1,
-        title: "MULTO - CMKC & Ann. (Japanese Cover)",
-        date: "2026",
-        coverUrl: "https://img.youtube.com/vi/H0_r2vhBZNI/maxresdefault.jpg",
-        link: "https://youtu.be/H0_r2vhBZNI?si=mKufx5Q0IdGas2gk"
-      },
-      {
-        id: 2,
-        title: "左右盲 | ヨルシカ ( Sayuumou )",
-        date: "2026",
-        coverUrl: "https://img.youtube.com/vi/uZU4MIQiGYA/maxresdefault.jpg",
-        link: "https://youtu.be/uZU4MIQiGYA?si=C5KUms0X2ujuPBdn"
-      },
-      {
-        id: 3,
-        title: "レオ | 優里 ( Leo | Yuuri ) cover by Ann.",
-        date: "2026",
-        coverUrl: "https://img.youtube.com/vi/eZdpVpARPrI/maxresdefault.jpg",
-        link: "https://youtu.be/eZdpVpARPrI?si=V-LtcF62X9KM-MYh"
-      }
-    ]
+    subtitle: "latest covers & little melodies ♡"
   },
   blog: {
     title: "AnnChan's Diary 📖",
@@ -61,25 +37,25 @@ export const siteData = {
       {
         id: 1,
         title: "Enjoying the creative process ⸜( ॑꒳ ॑ )⸝",
-        date: "Recent",
+        date: "",
         excerpt: "Enjoying this part of the creative process where I look back weekly and find things to improve little by little and things to experiment on. A subtitle, the color grade, the lighting, the way to sing etc. so many variables to tweak! Very fun!",
-        imageUrl: "/image/annchan-mug.jpg",
+        imageUrl: "/image/diary-mug.webp",
         link: "https://x.com/AnnChan295"
       },
       {
         id: 2,
         title: "Unboxing day! ✨",
-        date: "Recent",
+        date: "",
         excerpt: "I've received both the MOONDROP PUDDING and the WUTHERING WAVES × MOONDROP U.C.T.S. from MOONDROP ❤ Here's a quick look at everything included. Thank you, MOONDROP! 🫶",
-        imageUrl: "/image/annchan-wuwa.png",
+        imageUrl: "/image/diary-wuwa.webp",
         link: "https://www.facebook.com/share/r/14j21Ey9DtG/"
       },
       {
         id: 3,
         title: "AnnChan Beacon II",
-        date: "Recent",
+        date: "",
         excerpt: "To our Beacon community, Staff, bestest friends, family, and Ichigatsu: Thank you so much for the warm support. We all felt the love. I'm very proud of you all. Please keep on living, no matter what. 💜",
-        imageUrl: "/image/beacon-ii.jpg",
+        imageUrl: "/image/diary-beacon-ii.webp",
         link: "https://www.facebook.com/share/p/19Hdm4azhL/"
       }
     ]
@@ -97,8 +73,5 @@ export const siteData = {
     tiktok: "https://www.tiktok.com/@annchan295",
     twitch: "https://www.twitch.tv/annchan295",
     gank: "https://ganknow.com/annchan"
-  },
-  footer: {
-    text: "© 2026 AnnChan's Corner. Welcome to my little space on the internet."
   }
 };

@@ -13,7 +13,6 @@ export const SEO_CONFIG = {
   imageWidth: "1200",
   imageHeight: "630",
   imageAlt: "AnnChan's Room - Singer & Streamer Portfolio Preview Banner",
-  themeColor: "#ffb6d9",
   locale: "en_US",
   twitterHandle: "@AnnChan295",
   twitterCardType: "summary_large_image",

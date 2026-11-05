@@ -29,7 +29,7 @@ export default function OpenGraphHead({
     if (typeof window === "undefined") return;
 
     const currentOrigin = window.location.origin;
-    const fullPageUrl = url || window.location.href;
+    const fullPageUrl = url || currentOrigin + window.location.pathname;
     const fullImageUrl = getAbsoluteUrl(image);
 
     const setMetaTag = (selector: string, attribute: string, value: string) => {
@@ -60,7 +60,6 @@ export default function OpenGraphHead({
     // 1. Standard Document Title & Description
     document.title = title;
     setMetaTag('meta[name="description"]', "content", description);
-    setMetaTag('meta[name="theme-color"]', "content", SEO_CONFIG.themeColor);
 
     // 2. Open Graph Protocol Meta Tags
     setMetaTag('meta[property="og:type"]', "content", "website");

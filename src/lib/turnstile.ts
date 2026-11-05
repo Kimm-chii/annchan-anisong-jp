@@ -53,9 +53,15 @@ export function useTurnstile(active: boolean) {
           sitekey: SITE_KEY,
           theme: document.documentElement.classList.contains("dark") ? "dark" : "light",
           size: "flexible",
-          callback: (value: string) => setToken(value),
+          callback: (value: string) => {
+            setLoadError(false);
+            setToken(value);
+          },
           "expired-callback": () => setToken(""),
-          "error-callback": () => setToken(""),
+          "error-callback": () => {
+            setToken("");
+            setLoadError(true);
+          },
         });
       })
       .catch(() => setLoadError(true));

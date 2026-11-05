@@ -1,7 +1,6 @@
 import { motion } from "motion/react";
 import {
   Play,
-  Sparkles,
   ExternalLink,
   Disc,
   Smartphone,
@@ -10,7 +9,9 @@ import { siteData } from "../data";
 import { useYouTubeFeed } from "../lib/youtubeFeed";
 
 export default function Music() {
-  const { videos, shorts } = useYouTubeFeed();
+  const { videos, shorts, loaded } = useYouTubeFeed();
+  const monthYear = (date: string) =>
+    new Date(date).toLocaleDateString("en", { month: "short", year: "numeric" });
 
   return (
     <section id="music" className="py-12 md:py-20 relative overflow-hidden">
@@ -18,16 +19,6 @@ export default function Music() {
 
         {/* Header */}
         <div className="text-center mb-10 sm:mb-14">
-          <motion.div
-            initial={{ opacity: 0, y: 15 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-pink-100/80 dark:bg-purple-950/80 border border-pink-200/80 dark:border-purple-800/80 text-pink-600 dark:text-purple-300 font-medium text-[10px] sm:text-[11px] uppercase tracking-widest mb-2.5 shadow-sm"
-          >
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Music</span>
-          </motion.div>
-
           <motion.h2
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -53,17 +44,14 @@ export default function Music() {
             <div className="flex items-center justify-between mb-5">
               <div>
                 <h3 className="text-xl sm:text-2xl font-medium text-gray-800 dark:text-white">
-                  Latest Releases
+                  Covers and music videos
                 </h3>
-                <p className="text-xs sm:text-sm text-gray-500 dark:text-slate-400 mt-1 font-light tracking-wide">
-                  Full covers and music videos
-                </p>
               </div>
 
               <Disc className="w-5 h-5 text-pink-400 dark:text-purple-400" />
             </div>
 
-            <div className="space-y-3">
+            <div className="grid gap-3 lg:grid-cols-3 lg:gap-5">
               {videos.map((video, index) => (
                 <motion.a
                   key={video.id}
@@ -74,11 +62,13 @@ export default function Music() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: index * 0.06 }}
-                  className="group flex items-center gap-4 p-3 sm:p-4 rounded-2xl bg-white/90 dark:bg-slate-800/90 border border-pink-100 dark:border-slate-700 hover:border-pink-300 dark:hover:border-purple-500 shadow-sm hover:shadow-md transition-all"
+                  className="group flex items-center lg:flex-col lg:items-stretch gap-4 p-3 sm:p-4 rounded-2xl bg-white/90 dark:bg-slate-800/90 border border-pink-100 dark:border-slate-700 hover:border-pink-300 dark:hover:border-purple-500 shadow-sm hover:shadow-md transition-all"
                 >
-                  <div className="relative w-28 h-20 sm:w-40 sm:h-24 rounded-xl overflow-hidden flex-shrink-0">
+                  <div className="relative w-28 h-20 sm:w-40 sm:h-24 lg:w-full lg:h-auto lg:aspect-video rounded-xl overflow-hidden flex-shrink-0">
                     <img
                       src={video.thumbnail}
+                      loading="lazy"
+                      decoding="async"
                       alt={video.title}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
@@ -89,7 +79,7 @@ export default function Music() {
                       <div className="bg-white/95 dark:bg-slate-900/95 rounded-full p-2.5 shadow-lg">
                         <Play
                           fill="currentColor"
-                          className="w-4 h-4 text-pink-500 dark:text-purple-400"
+                          className="w-4 h-4 text-berry dark:text-purple-400"
                         />
                       </div>
                     </div>
@@ -97,24 +87,16 @@ export default function Music() {
 
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1.5">
-                      <span className="text-[9px] sm:text-[10px] font-medium uppercase tracking-widest text-pink-500 dark:text-purple-400">
-                        Full Cover
-                      </span>
-
-                      <span className="text-gray-300 dark:text-slate-600">
-                        •
-                      </span>
-
-                      <span className="text-[10px] sm:text-xs text-gray-400 dark:text-slate-500">
-                        {new Date(video.publishedAt).getFullYear()}
+                      <span className="text-xs text-gray-500 dark:text-slate-400">
+                        {monthYear(video.publishedAt)}
                       </span>
                     </div>
 
-                    <h4 className="text-sm sm:text-base font-medium text-gray-800 dark:text-white line-clamp-2 group-hover:text-pink-500 dark:group-hover:text-purple-300 transition-colors">
+                    <h4 className="text-sm sm:text-base font-medium text-gray-800 dark:text-white line-clamp-2 group-hover:text-berry dark:group-hover:text-purple-300 transition-colors">
                       {video.title}
                     </h4>
 
-                    <div className="flex items-center gap-1 mt-2 text-[10px] font-medium tracking-wide text-pink-500 dark:text-purple-400">
+                    <div className="flex items-center gap-1 mt-2 text-xs font-medium tracking-wide text-berry dark:text-purple-400">
                       Watch on YouTube
                       <ExternalLink className="w-3 h-3" />
                     </div>
@@ -122,12 +104,22 @@ export default function Music() {
                 </motion.a>
               ))}
             </div>
+
+            <a
+              href={siteData.socials.youtube}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 min-h-11 mt-3 text-sm font-medium underline underline-offset-4 text-berry dark:text-purple-300"
+            >
+              See all on YouTube
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
           </div>
         )}
 
         {/* Latest Shorts */}
         {shorts.length > 0 && (
-          <div>
+          <div className="lg:max-w-[780px]">
             <div className="flex items-center justify-between mb-5">
               <div>
                 <h3 className="text-xl sm:text-2xl font-medium text-gray-800 dark:text-white">
@@ -156,6 +148,8 @@ export default function Music() {
                 >
                   <img
                     src={short.thumbnail}
+                    loading="lazy"
+                    decoding="async"
                     alt={short.title}
                     className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />
@@ -163,7 +157,7 @@ export default function Music() {
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
 
                   <div className="absolute top-3 left-3">
-                    <span className="px-2 py-1 rounded-full bg-black/50 backdrop-blur-md text-white text-[9px] sm:text-[10px] font-medium tracking-widest">
+                    <span className="px-2 py-1 rounded-full bg-black/50 backdrop-blur-md text-white text-xs font-medium tracking-widest">
                       SHORT
                     </span>
                   </div>
@@ -172,7 +166,7 @@ export default function Music() {
                     <div className="bg-white rounded-full p-3 shadow-xl">
                       <Play
                         fill="currentColor"
-                        className="w-5 h-5 text-pink-500"
+                        className="w-5 h-5 text-berry"
                       />
                     </div>
                   </div>
@@ -182,8 +176,8 @@ export default function Music() {
                       {short.title}
                     </p>
 
-                    <p className="text-white/60 text-[10px] mt-1">
-                      {new Date(short.publishedAt).getFullYear()}
+                    <p className="text-white/60 text-xs mt-1">
+                      {monthYear(short.publishedAt)}
                     </p>
                   </div>
                 </motion.a>
@@ -192,10 +186,25 @@ export default function Music() {
           </div>
         )}
 
-        {/* Empty state */}
+        {/* Loading, or an honest way to the channel if the feed is down */}
         {videos.length === 0 && shorts.length === 0 && (
-          <div className="text-center py-10 text-sm text-gray-400 dark:text-slate-500">
-            No releases available right now.
+          <div className="text-center py-10 text-sm text-gray-500 dark:text-slate-400" aria-live="polite">
+            {loaded ? (
+              <>
+                <p className="mb-2">The latest covers could not load right now.</p>
+                <a
+                  href={siteData.socials.youtube}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 min-h-11 font-medium underline underline-offset-4 text-berry dark:text-purple-300"
+                >
+                  Visit Ann's channel on YouTube
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              </>
+            ) : (
+              <p>Loading the latest covers...</p>
+            )}
           </div>
         )}
       </div>
